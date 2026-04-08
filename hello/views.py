@@ -28,16 +28,22 @@ def proxy_view(request):
     }
 
     try:
+        json_input = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
+    try:
         resp = requests.post(
             url=UPSTREAM_URL,
             headers=headers,
-            json=request.body,
+            json=json_input,
         )
     except requests.RequestException as e:
         return JsonResponse({"error": str(e)}, status=502)
 
     print(f"Endpoint returned {resp.status_code}")
-    if resp.status_code is 404:
+    
+    if resp.status_code == 404:
         print("Endpoint returned 404")
 
     return HttpResponse(
