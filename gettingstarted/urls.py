@@ -17,13 +17,12 @@ Including another URLconf
 
 # from django.contrib import admin
 from django.urls import path, re_path
-from hello.views import index, proxy_view
 
 import hello.views
 
 urlpatterns = [
     path("", hello.views.index, name="index"),
-    re_path(r"^proxy/(?P<path>.*)$", proxy_view, name="proxy"),
+    re_path(r"^proxy/(?P<path>.*)$", hello.views.proxy_view, name="proxy"),
     # Uncomment this and the entry in `INSTALLED_APPS` if you wish to use the Django admin feature:
     # https://docs.djangoproject.com/en/6.0/ref/contrib/admin/
     # path("admin/", admin.site.urls),
