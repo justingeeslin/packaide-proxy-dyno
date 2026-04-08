@@ -17,8 +17,10 @@ def index(request):
 
 @csrf_exempt
 def proxy_view(request):
-    if not UPSTREAM_URL or not UPSTREAM_API_KEY:
-        return JsonResponse({"error": "Missing upstream config"}, status=500)
+    if not UPSTREAM_URL:
+        return JsonResponse({"error": "Missing upstream endpoint URL"}, status=500)
+    if not UPSTREAM_API_KEY:
+        return JsonResponse({"error": "Missing upstream API key"}, status=500)
 
     headers = {
         "Authorization": f"Bearer {UPSTREAM_API_KEY}",
