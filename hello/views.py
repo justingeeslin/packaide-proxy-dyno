@@ -1,3 +1,7 @@
+from django.shortcuts import render
+
+from .models import Greeting
+
 import os
 from urllib.parse import urljoin
 
@@ -7,6 +11,11 @@ from django.views.decorators.csrf import csrf_exempt
 
 UPSTREAM_BASE_URL = os.environ.get("UPSTREAM_BASE_URL", "").rstrip("/") + "/"
 UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
+
+# Create your views here.
+
+def index(request):
+    return render(request, "index.html")
 
 @csrf_exempt
 def proxy_view(request, path=""):
