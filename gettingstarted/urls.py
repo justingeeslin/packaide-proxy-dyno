@@ -16,7 +16,8 @@ Including another URLconf
 """
 
 # from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
+from hello.views import index, proxy_view
 
 import hello.views
 
