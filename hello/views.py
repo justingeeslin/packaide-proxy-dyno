@@ -1,6 +1,6 @@
 import os
 import requests
-
+import json
 from .models import Greeting
 from django.shortcuts import render
 
