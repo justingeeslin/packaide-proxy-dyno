@@ -1,28 +1,56 @@
-from django.shortcuts import render
+import os
+from urllib.parse import urljoin
 
-from .models import Greeting
+import requests
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 
-# Create your views here.
+UPSTREAM_BASE_URL = os.environ.get("UPSTREAM_BASE_URL", "").rstrip("/") + "/"
+UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
 
+@csrf_exempt
+def proxy_view(request, path=""):
+    if request.method == "OPTIONS":
+        response = HttpResponse(status=204)
+        response["Access-Control-Allow-Origin"] = os.environ.get("ALLOWED_ORIGIN", "*")
+        response["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        response["Access-Control-Allow-Headers"] = "Content-Type"
+        return response
 
-def index(request):
-    return render(request, "index.html")
+    if not UPSTREAM_BASE_URL or not UPSTREAM_API_KEY:
+        return JsonResponse({"error": "Missing upstream configuration"}, status=500)
 
+    upstream_url = urljoin(UPSTREAM_BASE_URL, path)
 
-def db(request):
-    # If you encounter errors visiting the `/db/` page on the example app, check that:
-    #
-    # When running the app on Heroku:
-    #   1. You have added the Postgres database to your app.
-    #   2. You have uncommented the `psycopg` dependency in `requirements.txt`, and the `release`
-    #      process entry in `Procfile`, git committed your changes and re-deployed the app.
-    #
-    # When running the app locally:
-    #   1. You have run `./manage.py migrate` to create the `hello_greeting` database table.
+    headers = {
+        "Authorization": f"Bearer {UPSTREAM_API_KEY}",
+    }
 
-    greeting = Greeting()
-    greeting.save()
+    content_type = request.headers.get("Content-Type")
+    if content_type:
+        headers["Content-Type"] = content_type
 
-    greetings = Greeting.objects.all()
+    try:
+        upstream_response = requests.request(
+            method=request.method,
+            url=upstream_url,
+            params=request.GET,
+            headers=headers,
+            data=request.body,
+            timeout=60,
+        )
+    except requests.RequestException as exc:
+        return JsonResponse(
+            {"error": "Upstream request failed", "details": str(exc)},
+            status=502,
+        )
 
-    return render(request, "db.html", {"greetings": greetings})
+    response = HttpResponse(
+        upstream_response.content,
+        status=upstream_response.status_code,
+        content_type=upstream_response.headers.get("Content-Type", "application/octet-stream"),
+    )
+
+    response["Access-Control-Allow-Origin"] = os.environ.get("ALLOWED_ORIGIN", "*")
+
+    return response

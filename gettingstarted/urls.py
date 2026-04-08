@@ -23,6 +23,7 @@ import hello.views
 urlpatterns = [
     path("", hello.views.index, name="index"),
     path("db/", hello.views.db, name="db"),
+    re_path(r"^proxy/(?P<path>.*)$", proxy_view, name="proxy"),
     # Uncomment this and the entry in `INSTALLED_APPS` if you wish to use the Django admin feature:
     # https://docs.djangoproject.com/en/6.0/ref/contrib/admin/
     # path("admin/", admin.site.urls),
