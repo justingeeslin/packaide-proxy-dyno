@@ -24,20 +24,21 @@ def proxy_view(request):
 
     headers = {
         "Authorization": f"Bearer {UPSTREAM_API_KEY}",
-        "Content-Type": request.headers.get("Content-Type", "application/json"),
+        "Content-Type": "application/json"
     }
 
     try:
-        resp = requests.request(
-            method=request.method,
+        resp = requests.post(
             url=UPSTREAM_URL,
             headers=headers,
-            params=request.GET,
-            data=request.body,
-            timeout=60,
+            json=request.body,
         )
     except requests.RequestException as e:
         return JsonResponse({"error": str(e)}, status=502)
+
+    print(f"Endpoint returned {resp.status_code}")
+    if resp.status_code is 404:
+        print("Endpoint returned 404")
 
     return HttpResponse(
         resp.content,
