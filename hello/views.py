@@ -30,7 +30,10 @@ def proxy_view(request):
     try:
         json_input = json.loads(request.body)
     except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=422)
+        return JsonResponse(
+            {"error": "Invalid JSON"}, 
+            status=200
+        )
     
     try:
         resp = requests.post(
